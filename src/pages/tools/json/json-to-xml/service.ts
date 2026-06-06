@@ -3,6 +3,8 @@ type JsonToXmlOptions = {
   addMetaTag: boolean;
 };
 
+const MAX_JSON_DEPTH = 100;
+
 export const convertJsonToXml = (
   json: string,
   options: JsonToXmlOptions
@@ -28,6 +30,10 @@ const convertObjectToXml = (
   options: JsonToXmlOptions,
   depth: number = 0
 ): string => {
+  if (depth >= MAX_JSON_DEPTH) {
+    throw new Error(`JSON nesting exceeds maximum depth of ${MAX_JSON_DEPTH}`);
+  }
+
   let xml = '';
 
   const newline = options.indentationType === 'none' ? '' : '\n';
@@ -41,7 +47,7 @@ const convertObjectToXml = (
 
   for (const key in obj) {
     const value = obj[key];
-    const keyString = isNaN(Number(key)) ? key : `row-${key}`;
+    const keyString = sanitizeXmlTagName(isNaN(Number(key)) ? key : `row-${key}`);
 
     // Handle null values
     if (value === null) {
@@ -96,4 +102,11 @@ const escapeXml = (str: string): string => {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
+};
+
+const sanitizeXmlTagName = (tagName: string): string => {
+  const sanitized = tagName.replace(/[^A-Za-z0-9_.-]/g, '_');
+  const safeName = sanitized || 'item';
+
+  return /^[A-Za-z_]/.test(safeName) ? safeName : `_${safeName}`;
 };
