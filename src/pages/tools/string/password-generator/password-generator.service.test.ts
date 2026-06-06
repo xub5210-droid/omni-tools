@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { generatePassword } from './service';
 import { initialValues } from './initialValues';
 
@@ -45,6 +45,34 @@ describe('generatePassword', () => {
     const result = generatePassword(options);
     expect(result).toMatch(/^[a-z]+$/);
     expect(result).toHaveLength(20);
+  });
+
+  it('should use crypto.getRandomValues when generating characters', () => {
+    const options = {
+      ...initialValues,
+      length: '4',
+      includeLowercase: true,
+      includeUppercase: false,
+      includeNumbers: false,
+      includeSymbols: false
+    };
+    const randomValues = [0, 1, 2, 3];
+    const getRandomValuesSpy = vi
+      .spyOn(crypto, 'getRandomValues')
+      .mockImplementation(((array: Uint32Array) => {
+        array[0] = randomValues.shift() ?? 0;
+        return array;
+      }) as Crypto['getRandomValues']);
+    const mathRandomSpy = vi.spyOn(Math, 'random');
+
+    const result = generatePassword(options);
+
+    expect(result).toBe('abcd');
+    expect(getRandomValuesSpy).toHaveBeenCalledTimes(4);
+    expect(mathRandomSpy).not.toHaveBeenCalled();
+
+    getRandomValuesSpy.mockRestore();
+    mathRandomSpy.mockRestore();
   });
 
   it('should only include uppercase letters when only uppercase is selected', () => {
