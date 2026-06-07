@@ -52,6 +52,21 @@ function numericSolveEquationFor(
   );
 }
 
+function getInitialValsBoundToPreset(
+  presets: GenericCalcType['presets']
+): { [key: string]: string } {
+  const valsBoundToPreset: { [key: string]: string } = {};
+
+  presets?.forEach((selection) => {
+    if (!selection.default || selection.default === '<custom>') return;
+    for (const key in selection.bind) {
+      valsBoundToPreset[key] = selection.title;
+    }
+  });
+
+  return valsBoundToPreset;
+}
+
 export default async function makeTool(
   calcData: GenericCalcType
 ): Promise<React.JSXElementConstructor<ToolComponentProps>> {
@@ -70,7 +85,7 @@ export default async function makeTool(
     // For UX purposes we need to track what vars are
     const [valsBoundToPreset, setValsBoundToPreset] = useState<{
       [key: string]: string;
-    }>({});
+    }>(() => getInitialValsBoundToPreset(calcData.presets));
 
     const [extraOutputs, setExtraOutputs] = useState<{
       [key: string]: number;
