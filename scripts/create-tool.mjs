@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'fs/promises';
 import fs from 'fs';
-import { dirname, join, sep } from 'path';
+import { basename, dirname, join, sep } from 'path';
 import { fileURLToPath } from 'url';
 
 const currentDirname = dirname(fileURLToPath(import.meta.url));
@@ -25,36 +25,25 @@ function capitalizeFirstLetter(string) {
 }
 
 function createFolderStructure(basePath, foldersToCreateIndexCount) {
-  const folderArray = basePath.split(sep);
+  fs.mkdirSync(basePath, { recursive: true });
 
-  function recursiveCreate(currentBase, index) {
-    if (index >= folderArray.length) {
-      return;
-    }
-    const currentPath = join(currentBase, folderArray[index]);
-    if (!fs.existsSync(currentPath)) {
-      fs.mkdirSync(currentPath, { recursive: true });
-    }
+  const foldersWithIndex = [];
+  let currentPath = dirname(basePath);
+  for (let index = 0; index < foldersToCreateIndexCount; index += 1) {
+    foldersWithIndex.unshift(currentPath);
+    currentPath = dirname(currentPath);
+  }
+
+  for (const currentPath of foldersWithIndex) {
     const indexPath = join(currentPath, 'index.ts');
-    if (
-      !fs.existsSync(indexPath) &&
-      index < folderArray.length - 1 &&
-      index >= folderArray.length - 1 - foldersToCreateIndexCount
-    ) {
+    if (!fs.existsSync(indexPath)) {
       fs.writeFileSync(
         indexPath,
-        `export const ${
-          currentPath.split(sep)[currentPath.split(sep).length - 1]
-        }Tools = [];\n`
+        `export const ${basename(currentPath)}Tools = [];\n`
       );
       console.log(`File created: ${indexPath}`);
     }
-    // Recursively create the next folder
-    recursiveCreate(currentPath, index + 1);
   }
-
-  // Start the recursive folder creation
-  recursiveCreate('.', 0);
 }
 
 const toolNameCamelCase = toolName.replace(/-./g, (x) => x[1].toUpperCase());
