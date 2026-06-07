@@ -27,7 +27,8 @@ forget to
 star the repo to support us.
 Here is the [demo](https://omnitools.app) website.
 
-All files are processed entirely on the client side: nothing ever leaves your device.
+Most tools process files entirely on the client side. Some integrations, such as the PDF Editor powered by SimplePDF,
+may use third-party services and should not be treated as fully local-only processing.
 Plus, the Docker image is super lightweight at just 28MB, making it fast to deploy and easy to self-host.
 
 ![img.png](docs-images/img.png)
