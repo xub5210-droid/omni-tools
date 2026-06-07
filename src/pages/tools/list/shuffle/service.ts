@@ -1,5 +1,8 @@
 export type SplitOperatorType = 'symbol' | 'regex';
 
+const MAX_REGEX_SEPARATOR_LENGTH = 100;
+const NESTED_QUANTIFIER_PATTERN = /\((?:[^()\\]|\\.)*[+*](?:[^()\\]|\\.)*\)\s*(?:[+*?]|\{\d+,?\d*\})/;
+
 // function that randomize the array
 function shuffleArray(array: string[]): string[] {
   const shuffledArray = array.slice(); // Create a copy of the array
@@ -8,6 +11,18 @@ function shuffleArray(array: string[]): string[] {
     [shuffledArray[i], shuffledArray[j]] = [shuffledArray[j], shuffledArray[i]];
   }
   return shuffledArray;
+}
+
+export function validateRegexSeparator(separator: string): void {
+  if (separator.length > MAX_REGEX_SEPARATOR_LENGTH) {
+    throw new Error(
+      `Regex separator is too long. Maximum length is ${MAX_REGEX_SEPARATOR_LENGTH} characters.`
+    );
+  }
+
+  if (NESTED_QUANTIFIER_PATTERN.test(separator)) {
+    throw new Error('Regex separator contains unsafe nested quantifiers.');
+  }
 }
 
 export function shuffleList(
@@ -24,6 +39,7 @@ export function shuffleList(
       array = input.split(splitSeparator);
       break;
     case 'regex':
+      validateRegexSeparator(splitSeparator);
       array = input.split(new RegExp(splitSeparator));
       break;
   }

@@ -82,4 +82,23 @@ describe('shuffle function', () => {
     );
     expect(result).toBe('');
   });
+
+  it('should split input with a safe regex separator', () => {
+    const input = 'apple, pineapple; lemon, orange';
+    const result = shuffleList('regex', input, '[,;]\\s*', '|');
+
+    expect(result.split('|')).toHaveLength(4);
+  });
+
+  it('should reject regex separators that are too long', () => {
+    expect(() =>
+      shuffleList('regex', 'apple, pineapple', 'a'.repeat(101), '|')
+    ).toThrow('Regex separator is too long');
+  });
+
+  it('should reject regex separators with nested quantifiers', () => {
+    expect(() =>
+      shuffleList('regex', 'aaaaaaaaaaaaaaaaaaaaab', '(a+)+$', '|')
+    ).toThrow('Regex separator contains unsafe nested quantifiers');
+  });
 });
