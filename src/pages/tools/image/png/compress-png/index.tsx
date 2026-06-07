@@ -65,7 +65,7 @@ export default function ChangeColorsInPng({ title }: ToolComponentProps) {
       }
       resultComponent={
         <ToolFileResult
-          title={'Compressed PNG'}
+          title={'Downsampled PNG'}
           value={result}
           extension={'png'}
         />
@@ -73,13 +73,13 @@ export default function ChangeColorsInPng({ title }: ToolComponentProps) {
       initialValues={initialValues}
       getGroups={({ values, updateField }) => [
         {
-          title: 'Compression options',
+          title: 'Downsample options',
           component: (
             <Box>
               <TextFieldWithDesc
                 value={values.rate}
                 onOwnChange={(val) => updateField('rate', val)}
-                description={'Compression rate (1-100)'}
+                description={'Downsample quality (1-100)'}
               />
             </Box>
           )
@@ -96,7 +96,7 @@ export default function ChangeColorsInPng({ title }: ToolComponentProps) {
                 )}
                 {compressedSize !== null && (
                   <Typography>
-                    Compressed Size: {(compressedSize / 1024).toFixed(2)} KB
+                    Downsampled Size: {(compressedSize / 1024).toFixed(2)} KB
                   </Typography>
                 )}
               </Box>

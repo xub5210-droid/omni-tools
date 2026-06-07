@@ -12,6 +12,6 @@ export const tool = defineTool('png', {
   path: 'compress-png',
   icon: 'material-symbols-light:compress',
 
-  keywords: ['compress', 'png'],
+  keywords: ['compress', 'downsample', 'png'],
   component: lazy(() => import('./index'))
 });
